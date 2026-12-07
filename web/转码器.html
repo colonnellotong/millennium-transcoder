@@ -405,8 +405,8 @@ terms specified in this license.
     const error = document.querySelector("#error");
     const importButton = document.querySelector("#import");
     const cancelButton = document.querySelector("#cancel");
-    const desktop = window.desktop;
-    if (desktop) document.documentElement.classList.add("desktop");
+    const desktopBridge = window.desktop;
+    if (desktopBridge) document.documentElement.classList.add("desktop");
     let activeTables = null;
     let updateTimer;
 
@@ -433,12 +433,12 @@ terms specified in this license.
     }
 
     minimize.addEventListener("click", () => {
-      if (desktop) desktop.minimize();
+      if (desktopBridge) desktopBridge.minimize();
       else setMinimized(!fields.hidden);
     });
     maximize.addEventListener("click", () => {
-      if (desktop) {
-        desktop.toggleMaximize();
+      if (desktopBridge) {
+        desktopBridge.toggleMaximize();
         return;
       }
       const wasMinimized = fields.hidden;
@@ -451,8 +451,8 @@ terms specified in this license.
       maximize.setAttribute("aria-label", maximize.title);
     });
     document.querySelector("#close-window").addEventListener("click", () => {
-      if (desktop) {
-        desktop.close();
+      if (desktopBridge) {
+        desktopBridge.close();
         return;
       }
       appWindow.hidden = true;
@@ -466,8 +466,8 @@ terms specified in this license.
       source.focus();
     });
 
-    if (desktop) {
-      desktop.onWindowState(({ maximized }) => {
+    if (desktopBridge) {
+      desktopBridge.onWindowState(({ maximized }) => {
         appWindow.classList.toggle("expanded", maximized);
         maximize.textContent = maximized ? "❐" : "□";
         maximize.title = maximized ? "还原" : "最大化";
