@@ -29,15 +29,18 @@
     "win": {
       "icon": "assets/app.ico",
       "executableName": "MillenniumTranscoder",
-      "target": ["nsis", "portable"],
-      "artifactName": "MillenniumTranscoder-${version}-${arch}-${target}.${ext}"
+      "target": ["nsis", "portable"]
     },
     "nsis": {
+      "artifactName": "MillenniumTranscoder-${version}-${arch}-nsis.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "千禧转码器",
       "installerLanguages": ["zh_CN", "en_US"]
+    },
+    "portable": {
+      "artifactName": "MillenniumTranscoder-${version}-${arch}-portable.${ext}"
     }
   }
 }
