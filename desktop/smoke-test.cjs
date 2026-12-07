@@ -75,6 +75,15 @@ async function main() {
 
     await setInput("我这里搞定了", "鎴戣繖閲屾悶瀹氫簡");
     await setInput("鎴戣繖閲屾悶瀹氫簡", "我这里搞定了");
+    // 第 13 期 07:50、08:10、11:10、13:50 的画面样例。
+    await setInput("不知道", "涓嶇煡閬�");
+    await setInput("她不是14号就不见了吗", "濂逛笉鏄�14鍙峰氨涓嶈�佷簡鍚�");
+    await setInput("对不起对不起", "瀵逛笉璧峰�逛笉璧�");
+    await setInput("润康！！你还活着！！", "娑﹀悍锛侊紒浣犺繕娲荤潃锛侊紒");
+    await setInput("娑﹀悍锛侊紒浣犺繕娲荤潃锛侊紒", "润康！！你还活着！！");
+    await setInput("你为啥不回我消息", "浣犱负鍟ヤ笉鍥炴垜娑堟伅");
+    await setInput("浣犱负鍟ヤ笉鍥炴垜娑堟伅", "你为啥不回我消息");
+    await setInput("涓嶇煡閬�", "［该行含替换符 �，无法唯一还原原文。］");
     await setInput("你好", "浣犲ソ");
     await setInput("浣犲ソ", "你好");
     await setInput("你好\n\n梁嘉豪 14:31:00\nABC", "浣犲ソ\n\n梁嘉豪 14:31:00\nABC");
