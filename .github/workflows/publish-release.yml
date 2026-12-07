@@ -1,0 +1,35 @@
+name: Publish tested build
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows build run ID
+        required: true
+      tag:
+        description: Release tag
+        required: true
+        default: v1.0.0
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish verified Windows artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          test "$(gh run view "$RUN_ID" --json conclusion --jq .conclusion)" = success
+          BUILD_SHA="$(gh run view "$RUN_ID" --json headSha --jq .headSha)"
+          gh run download "$RUN_ID" --name millennium-transcoder-windows-x64 --dir release
+          git show "$BUILD_SHA:RELEASE_NOTES.md" > /tmp/release-notes.md
+          gh release create "$RELEASE_TAG" release/* --target "$BUILD_SHA" --title "千禧转码器 $RELEASE_TAG" --notes-file /tmp/release-notes.md
