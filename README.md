@@ -10,7 +10,7 @@
 | --- | --- |
 | MillenniumTranscoder-版本-x64-portable.exe | 双击运行的便携版 |
 | MillenniumTranscoder-版本-x64-nsis.exe | 安装版，可创建桌面快捷方式 |
-| 转码器.html | 浏览器离线版 |
+| transcoder.html | 浏览器离线版 |
 
 桌面版支持 Windows 10 / 11 64 位。外观采用 XP 风格，运行环境要求为现代 Windows。发行程序尚未签名，Windows 可能提示未知发布者。
 

@@ -34,7 +34,7 @@ jobs:
       - name: Stage release files
         shell: pwsh
         run: |
-          Copy-Item web/转码器.html dist/转码器.html
+          Copy-Item web/转码器.html dist/transcoder.html
           Get-ChildItem dist -File | Where-Object { $_.Extension -in '.exe', '.html' } |
             ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } |
             Set-Content dist/SHA256SUMS.txt -Encoding utf8
