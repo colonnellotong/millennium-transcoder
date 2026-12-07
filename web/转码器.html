@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>转码器</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYElEQVR4nNVR0QoAIQjr5P7/l40CjyVb+diNINMth7b2ezwR+DyS9PGQP/J2ErM6vt9qtxwvPN84yGLJdVJQ1rcfBTIJxXhLsO5MbFUxxmOAkTPlgG2jBCcDKm+C2b8fHW1BRdI1xMHFAAAAAElFTkSuQmCC">
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px "SimSun", "Songti SC", serif;
+      color: #242420;
+      background: #b7c8dc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 18px 12px;
+    }
+
+    main {
+      display: grid;
+      grid-template-rows: 39px minmax(0, 1fr);
+      width: min(100%, 355px);
+      height: min(666px, calc(100dvh - 36px));
+      border: 4px solid #0755e9;
+      border-radius: 9px 9px 1px 1px;
+      overflow: hidden;
+      background: #ece9d8;
+      box-shadow: 0 0 1px 1px #0036ac, inset 0 0 0 1px #f4f9ff;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 4px 1px 6px;
+      border-bottom: 1px solid #e8f0fa;
+      background: linear-gradient(#3288ff 0%, #0965fa 10%, #0054e3 48%, #0058f0 85%, #0764ff);
+      color: #fff;
+    }
+
+    .mark {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    h1 {
+      flex: 1;
+      margin: 0;
+      font: bold 18px/1.2 "Microsoft YaHei", "PingFang SC", sans-serif;
+      text-shadow: 1px 1px #173a73;
+    }
+
+    .window-actions { display: flex; gap: 2px; }
+
+    .window-actions button {
+      display: grid;
+      place-items: center;
+      position: relative;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 1px solid #fff;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #7aabf5 0%, #377de8 40%, #0755ce 75%, #0748a8);
+      box-shadow: inset 0 0 0 1px #adc9f5;
+      color: #fff;
+      font-size: 0;
+    }
+
+    #minimize::before {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      left: 7px;
+      width: 11px;
+      height: 3px;
+      background: white;
+    }
+
+    #maximize::before {
+      content: "";
+      width: 16px;
+      height: 14px;
+      border: 2px solid white;
+      border-top-width: 3px;
+      box-sizing: border-box;
+    }
+
+    #maximize[title="还原"]::before {
+      width: 12px;
+      height: 11px;
+      transform: translate(-2px, 2px);
+      box-shadow: 3px -3px 0 -1px #3274db, 3px -3px 0 1px white;
+    }
+
+    #close-window::before, #close-window::after {
+      content: "";
+      position: absolute;
+      width: 3px;
+      height: 18px;
+      top: 5px;
+      left: 13px;
+      background: white;
+      transform: rotate(45deg);
+    }
+
+    #close-window::after { transform: rotate(-45deg); }
+    .window-actions button:hover { filter: brightness(1.15); }
+    .window-actions button:last-child {
+      background: linear-gradient(135deg, #f8bfa2, #df7c45 38%, #c24a0d 75%, #a63809);
+      box-shadow: inset 0 0 0 1px #f4b790;
+    }
+    .window-actions button:focus-visible { outline-color: #fff; }
+    main.expanded { width: 100%; height: calc(100dvh - 36px); }
+    main.minimized { height: 47px; }
+    [hidden] { display: none !important; }
+
+    .fields {
+      display: grid;
+      grid-template-rows: 25px minmax(0, 1fr) 39px minmax(0, 1fr) 41px;
+      padding: 8px 16px 24px 9px;
+    }
+
+    label { display: block; }
+    .fields label {
+      align-self: end;
+      padding: 0 0 4px 2px;
+      font: 16px/1.2 "SimSun", "Songti SC", serif;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 6px;
+      resize: none;
+      border: 2px solid;
+      border-color: #42423e #f5f2e7 #f5f2e7 #42423e;
+      border-radius: 0;
+      box-shadow: inset 1px 1px #c5c4ba;
+      background: #fefefe;
+      color: #181817;
+      font: 18px/1.5 "Courier New", "Songti SC", monospace;
+    }
+
+    #open-tables {
+      align-self: end;
+      height: 29px;
+      padding: 1px 4px;
+      border: 2px solid;
+      border-color: #b7b3a5 #f8f6ec #f8f6ec #b7b3a5;
+      border-radius: 0;
+      background: #ece9d8;
+      text-align: left;
+      font: 16px/1.2 "Courier New", "Songti SC", monospace;
+    }
+
+    #open-tables:hover { background: #f1eddf; }
+
+    button {
+      border: 1px solid #8a8b81;
+      border-radius: 2px;
+      padding: 3px 8px;
+      background: linear-gradient(#fffdf6, #e1ddcf);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover { background: #fffdf6; }
+    :focus-visible { outline: 2px solid #2862a2; outline-offset: 2px; }
+    #source:focus-visible { outline: none; border-top-color: #242420; border-left-color: #242420; }
+
+    dialog {
+      width: min(340px, calc(100% - 24px));
+      border: 2px solid #264a75;
+      border-radius: 4px;
+      padding: 14px;
+      background: #ede9da;
+      color: inherit;
+    }
+
+    dialog::backdrop { background: #192b40aa; }
+    h2 { margin: 0; font-size: 16px; }
+    dialog p { margin: 8px 0 14px; line-height: 1.5; }
+    input[type=file] { width: 100%; margin: 4px 0 12px; }
+    #error { margin: 0 0 12px; color: #9a2820; }
+    menu {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+    }
+
+    html.desktop, html.desktop body {
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #ece9d8;
+    }
+
+    html.desktop main {
+      width: 100%;
+      height: 100%;
+      box-shadow: none;
+    }
+
+    html.desktop .titlebar { -webkit-app-region: drag; }
+    html.desktop .window-actions { -webkit-app-region: no-drag; }
+    html.desktop main.expanded { border-radius: 0; }
+  </style>
+</head>
+<body>
+  <main id="window">
+    <header class="titlebar">
+      <img class="mark" width="22" height="22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYElEQVR4nNVR0QoAIQjr5P7/l40CjyVb+diNINMth7b2ezwR+DyS9PGQP/J2ErM6vt9qtxwvPN84yGLJdVJQ1rcfBTIJxXhLsO5MbFUxxmOAkTPlgG2jBCcDKm+C2b8fHW1BRdI1xMHFAAAAAElFTkSuQmCC" alt="">
+      <h1>转码器</h1>
+      <div class="window-actions">
+        <button id="minimize" type="button" aria-label="最小化" title="最小化" aria-controls="fields" aria-expanded="true">−</button>
+        <button id="maximize" type="button" aria-label="最大化" title="最大化">□</button>
+        <button id="close-window" type="button" aria-label="关闭" title="关闭">×</button>
+      </div>
+    </header>
+    <div id="fields" class="fields">
+      <label for="source">打字:</label>
+      <textarea id="source" rows="9" spellcheck="false" autofocus></textarea>
+      <label for="result">结果:</label>
+      <textarea id="result" rows="9" readonly></textarea>
+      <button id="open-tables" type="button" title="演示码表，点击导入码表" aria-label="导入码表，当前为 3755 字演示码表" aria-haspopup="dialog">码表: 3755 字</button>
+    </div>
+  </main>
+  <button id="reopen" type="button" hidden>打开转码器</button>
+  <dialog id="tables" aria-labelledby="dialog-title">
+    <form id="table-form">
+      <h2 id="dialog-title">导入码表</h2>
+      <p>两个文件的字数须相同，每字用空格或换行分隔。支持 GBK 和 UTF-8。</p>
+      <label for="plain-file">常用字.txt</label>
+      <input id="plain-file" type="file" accept=".txt,text/plain" required>
+      <label for="coded-file">a.txt</label>
+      <input id="coded-file" type="file" accept=".txt,text/plain" required>
+      <p id="error" role="alert" hidden></p>
+      <menu>
+        <button id="cancel" type="button">取消</button>
+        <button id="import" type="submit">导入</button>
+      </menu>
+    </form>
+  </dialog>
+  <!-- Tk icon © 1993-1994 Lockheed Missle & Space Company, AI Center.
+This software is copyrighted by the Regents of the University of
+California, Sun Microsystems, Inc., and other parties.  The following
+terms apply to all files associated with the software unless explicitly
+disclaimed in individual files.
+
+The authors hereby grant permission to use, copy, modify, distribute,
+and license this software and its documentation for any purpose, provided
+that existing copyright notices are retained in all copies and that this
+notice is included verbatim in any distributions. No written agreement,
+license, or royalty fee is required for any of the authorized uses.
+Modifications to this software may be copyrighted by their authors
+and need not follow the licensing terms described here, provided that
+the new terms are clearly indicated on the first page of each file where
+they apply.
+
+IN NO EVENT SHALL THE AUTHORS OR DISTRIBUTORS BE LIABLE TO ANY PARTY
+FOR DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ARISING OUT OF THE USE OF THIS SOFTWARE, ITS DOCUMENTATION, OR ANY
+DERIVATIVES THEREOF, EVEN IF THE AUTHORS HAVE BEEN ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+THE AUTHORS AND DISTRIBUTORS SPECIFICALLY DISCLAIM ANY WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.  THIS SOFTWARE
+IS PROVIDED ON AN "AS IS" BASIS, AND THE AUTHORS AND DISTRIBUTORS HAVE
+NO OBLIGATION TO PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR
+MODIFICATIONS.
+
+GOVERNMENT USE: If you are acquiring this software on behalf of the
+U.S. government, the Government shall have only "Restricted Rights"
+in the software and related documentation as defined in the Federal 
+Acquisition Regulations (FARs) in Clause 52.227.19 (c) (2).  If you
+are acquiring the software on behalf of the Department of Defense, the
+software shall be classified as "Commercial Computer Software" and the
+Government shall have only "Restricted Rights" as defined in Clause
+252.227-7013 (c) (1) of DFARs.  Notwithstanding the foregoing, the
+authors grant the U.S. Government and others acting in its behalf
+permission to use and distribute the software in accordance with the
+terms specified in this license.
+
+  -->
+  <script>
+    "use strict";
+
+    function pairTables(plain, coded) {
+      if (plain.length === 0 || plain.length !== coded.length) {
+        throw new Error("两张码表须有相同的字数，且不能为空。");
+      }
+      for (const table of [plain, coded]) {
+        if (table.some(token => [...token].length !== 1)) {
+          throw new Error("每个条目须为单个字符，请用空格或换行分隔。");
+        }
+        if (new Set(table).size !== table.length) {
+          throw new Error("同一张码表内有重复字符，请检查文件。");
+        }
+      }
+      return {
+        forward: new Map(plain.map((character, index) => [character, coded[index]])),
+        reverse: new Map(coded.map((character, index) => [character, plain[index]]))
+      };
+    }
+
+    function demoTables() {
+      const gbk = new TextDecoder("gbk", { fatal: true });
+      const plain = [];
+      // GB2312 一级汉字，区位码对应的字节从 B0A1 到 D7F9。
+      for (let lead = 0xb0; lead <= 0xd7; lead++) {
+        for (let trail = 0xa1; trail <= (lead === 0xd7 ? 0xf9 : 0xfe); trail++) {
+          plain.push(gbk.decode(Uint8Array.of(lead, trail)));
+        }
+      }
+      // 取 GBK 扩展区的字，按固定排列生成可重复使用的演示码表。
+      const extensions = [];
+      for (let lead = 0x81; extensions.length < plain.length; lead++) {
+        for (let trail = 0x40; trail <= 0xfe && extensions.length < plain.length; trail++) {
+          if (trail !== 0x7f) extensions.push(gbk.decode(Uint8Array.of(lead, trail)));
+        }
+      }
+      const coded = plain.map((_, index) => extensions[(157 * index + 613) % plain.length]);
+      return pairTables(plain, coded);
+    }
+
+    function convert(text, { forward, reverse }) {
+      return text.trim().split("\n").map(line => {
+        if (/\p{Nd}+:\p{Nd}{2}:\p{Nd}{2}$/u.test(line)) return line;
+        const characters = [...line];
+        const table = reverse.has(characters[0]) ? reverse : forward;
+        return characters.map(character => table.get(character) ?? "□").join("");
+      }).join("\n");
+    }
+
+    async function readTable(file) {
+      const bytes = await file.arrayBuffer();
+      let text;
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        text = new TextDecoder("gbk", { fatal: true }).decode(bytes);
+      }
+      return text.match(/\S+/gu) ?? [];
+    }
+
+    const source = document.querySelector("#source");
+    const result = document.querySelector("#result");
+    const appWindow = document.querySelector("#window");
+    const fields = document.querySelector("#fields");
+    const minimize = document.querySelector("#minimize");
+    const maximize = document.querySelector("#maximize");
+    const reopen = document.querySelector("#reopen");
+    const openTables = document.querySelector("#open-tables");
+    const dialog = document.querySelector("#tables");
+    const form = document.querySelector("#table-form");
+    const error = document.querySelector("#error");
+    const importButton = document.querySelector("#import");
+    const cancelButton = document.querySelector("#cancel");
+    const desktop = window.desktop;
+    if (desktop) document.documentElement.classList.add("desktop");
+    let activeTables = demoTables();
+    let updateTimer;
+
+    function updateResult() {
+      const converted = convert(source.value, activeTables);
+      if (result.value !== converted) result.value = converted;
+    }
+
+    source.addEventListener("input", () => {
+      // 合并快速输入，在 300 毫秒内刷新一次。
+      if (updateTimer !== undefined) return;
+      updateTimer = setTimeout(() => {
+        updateTimer = undefined;
+        updateResult();
+      }, 300);
+    });
+
+    function setMinimized(minimized) {
+      fields.hidden = minimized;
+      appWindow.classList.toggle("minimized", minimized);
+      minimize.title = minimized ? "展开" : "最小化";
+      minimize.setAttribute("aria-label", minimize.title);
+      minimize.setAttribute("aria-expanded", String(!minimized));
+    }
+
+    minimize.addEventListener("click", () => {
+      if (desktop) desktop.minimize();
+      else setMinimized(!fields.hidden);
+    });
+    maximize.addEventListener("click", () => {
+      if (desktop) {
+        desktop.toggleMaximize();
+        return;
+      }
+      const wasMinimized = fields.hidden;
+      setMinimized(false);
+      const expanded = appWindow.classList.toggle(
+        "expanded", wasMinimized || !appWindow.classList.contains("expanded")
+      );
+      maximize.textContent = expanded ? "❐" : "□";
+      maximize.title = expanded ? "还原" : "最大化";
+      maximize.setAttribute("aria-label", maximize.title);
+    });
+    document.querySelector("#close-window").addEventListener("click", () => {
+      if (desktop) {
+        desktop.close();
+        return;
+      }
+      appWindow.hidden = true;
+      reopen.hidden = false;
+      reopen.focus();
+    });
+    reopen.addEventListener("click", () => {
+      appWindow.hidden = false;
+      reopen.hidden = true;
+      setMinimized(false);
+      source.focus();
+    });
+
+    if (desktop) {
+      desktop.onWindowState(({ maximized }) => {
+        appWindow.classList.toggle("expanded", maximized);
+        maximize.textContent = maximized ? "❐" : "□";
+        maximize.title = maximized ? "还原" : "最大化";
+        maximize.setAttribute("aria-label", maximize.title);
+      });
+    }
+
+    openTables.addEventListener("click", () => {
+      form.reset();
+      error.hidden = true;
+      dialog.showModal();
+    });
+    cancelButton.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("cancel", event => {
+      if (importButton.disabled) event.preventDefault();
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      error.hidden = true;
+      importButton.disabled = cancelButton.disabled = true;
+      try {
+        const [plain, coded] = await Promise.all([
+          readTable(document.querySelector("#plain-file").files[0]),
+          readTable(document.querySelector("#coded-file").files[0])
+        ]);
+        activeTables = pairTables(plain, coded);
+        openTables.textContent = `码表: ${activeTables.forward.size} 字`;
+        openTables.title = "已导入码表，点击更换";
+        openTables.setAttribute("aria-label", `导入码表，已载入 ${activeTables.forward.size} 字`);
+        updateResult();
+        dialog.close();
+      } catch (failure) {
+        error.textContent = failure instanceof TypeError
+          ? "无法读取码表，请检查文件是否为 GBK 或 UTF-8 文本。"
+          : failure.message;
+        error.hidden = false;
+      } finally {
+        importButton.disabled = cancelButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
