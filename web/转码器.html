@@ -72,7 +72,7 @@
       border: 1px solid #fff;
       border-radius: 4px;
       background: linear-gradient(135deg, #7aabf5 0%, #377de8 40%, #0755ce 75%, #0748a8);
-      box-shadow: inset 0 0 0 1px #adc9f5;
+      box-shadow: inset 0 0 0 1px var(--button-outline, #adc9f5);
       color: #fff;
       font-size: 0;
     }
@@ -115,14 +115,32 @@
     }
 
     #close-window::after { transform: rotate(-45deg); }
-    .window-actions button:hover { filter: brightness(1.15); }
     .window-actions button:last-child {
+      --button-outline: #f4b790;
       background: linear-gradient(135deg, #f8bfa2, #df7c45 38%, #c24a0d 75%, #a63809);
-      box-shadow: inset 0 0 0 1px #f4b790;
+    }
+    .window-actions button:hover {
+      box-shadow: inset 0 0 0 1px var(--button-outline, #adc9f5), inset 0 0 0 30px #0004;
+    }
+    .window-actions button:active {
+      box-shadow: inset 0 0 0 1px var(--button-outline, #adc9f5), inset 0 0 0 30px #0006;
     }
     .window-actions button:focus-visible { outline-color: #fff; }
-    main.expanded { width: 100%; height: calc(100dvh - 36px); }
-    main.minimized { height: 47px; }
+    main.expanded { position: fixed; inset: 0; width: 100%; height: 100dvh; border-radius: 0; }
+    #reopen.minimized {
+      position: fixed;
+      left: 12px;
+      bottom: 8px;
+      min-width: 150px;
+      padding: 6px 12px;
+      border: 1px solid #fff;
+      border-radius: 4px;
+      background: linear-gradient(#3d91ff, #145bc4);
+      box-shadow: inset 1px 1px #8bbbff, 1px 1px #0036ac;
+      color: #fff;
+      text-align: left;
+    }
+    #reopen.minimized:hover { background: linear-gradient(#2c70cf, #0b428f); }
     [hidden] { display: none !important; }
 
     .fields {
@@ -234,7 +252,7 @@
       <img class="mark" width="22" height="22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYElEQVR4nNVR0QoAIQjr5P7/l40CjyVb+diNINMth7b2ezwR+DyS9PGQP/J2ErM6vt9qtxwvPN84yGLJdVJQ1rcfBTIJxXhLsO5MbFUxxmOAkTPlgG2jBCcDKm+C2b8fHW1BRdI1xMHFAAAAAElFTkSuQmCC" alt="">
       <h1>转码器</h1>
       <div class="window-actions">
-        <button id="minimize" type="button" aria-label="最小化" title="最小化" aria-controls="fields" aria-expanded="true">−</button>
+        <button id="minimize" type="button" aria-label="最小化" title="最小化">−</button>
         <button id="maximize" type="button" aria-label="最大化" title="最大化">□</button>
         <button id="close-window" type="button" aria-label="关闭" title="关闭">×</button>
       </div>
@@ -421,7 +439,6 @@ terms specified in this license.
     const source = document.querySelector("#source");
     const result = document.querySelector("#result");
     const appWindow = document.querySelector("#window");
-    const fields = document.querySelector("#fields");
     const minimize = document.querySelector("#minimize");
     const maximize = document.querySelector("#maximize");
     const reopen = document.querySelector("#reopen");
@@ -450,28 +467,24 @@ terms specified in this license.
       }, 300);
     });
 
-    function setMinimized(minimized) {
-      fields.hidden = minimized;
-      appWindow.classList.toggle("minimized", minimized);
-      minimize.title = minimized ? "展开" : "最小化";
-      minimize.setAttribute("aria-label", minimize.title);
-      minimize.setAttribute("aria-expanded", String(!minimized));
+    function hideWebWindow(minimized) {
+      appWindow.hidden = true;
+      reopen.hidden = false;
+      reopen.classList.toggle("minimized", minimized);
+      reopen.textContent = minimized ? "转码器 — 还原" : "打开转码器";
+      reopen.focus();
     }
 
     minimize.addEventListener("click", () => {
       if (desktopBridge) desktopBridge.minimize();
-      else setMinimized(!fields.hidden);
+      else hideWebWindow(true);
     });
     maximize.addEventListener("click", () => {
       if (desktopBridge) {
         desktopBridge.toggleMaximize();
         return;
       }
-      const wasMinimized = fields.hidden;
-      setMinimized(false);
-      const expanded = appWindow.classList.toggle(
-        "expanded", wasMinimized || !appWindow.classList.contains("expanded")
-      );
+      const expanded = appWindow.classList.toggle("expanded");
       maximize.textContent = expanded ? "❐" : "□";
       maximize.title = expanded ? "还原" : "最大化";
       maximize.setAttribute("aria-label", maximize.title);
@@ -481,14 +494,13 @@ terms specified in this license.
         desktopBridge.close();
         return;
       }
-      appWindow.hidden = true;
-      reopen.hidden = false;
-      reopen.focus();
+      window.close();
+      // 浏览器不允许关闭当前标签时，收起页面中的窗口。
+      hideWebWindow(false);
     });
     reopen.addEventListener("click", () => {
       appWindow.hidden = false;
       reopen.hidden = true;
-      setMinimized(false);
       source.focus();
     });
 
