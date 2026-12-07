@@ -7,7 +7,7 @@ const { readFileSync } = require("node:fs");
 const pagePath = path.join(__dirname, "../web/转码器.html");
 const pageURL = pathToFileURL(pagePath).href;
 const page = readFileSync(pagePath, "utf8");
-const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
+const script = page.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\r\n?/g, "\n");
 const scriptHash = createHash("sha256").update(script).digest("base64");
 let window;
 

@@ -34,10 +34,20 @@ async function main() {
     timeout: 30000
   });
   let closed = false;
+  let page;
   const errors = [];
+  const diagnostics = new Set();
+  app.context().on("console", message => {
+    if (message.type() === "error" || message.type() === "warning") {
+      diagnostics.add(`[renderer ${message.type()}] ${message.text()}`);
+    }
+  });
+  app.context().on("weberror", event => {
+    errors.push(event.error().message);
+    diagnostics.add(`[renderer exception] ${event.error().message}`);
+  });
   try {
-    const page = await app.firstWindow();
-    page.on("pageerror", error => errors.push(error.message));
+    page = await app.firstWindow();
     await page.waitForSelector("html.desktop #source");
     const source = page.locator("#source");
     const result = page.locator("#result");
@@ -131,6 +141,20 @@ async function main() {
     ]);
     closed = true;
     console.log("PASS: desktop layout, conversion, GBK/UTF-8 import, failed import preservation, native window controls, clean shutdown.");
+  } catch (error) {
+    // Include messages emitted before firstWindow() returned, such as a CSP failure.
+    if (page && !page.isClosed()) {
+      for (const message of await page.consoleMessages()) {
+        if (message.type() === "error" || message.type() === "warning") {
+          diagnostics.add(`[renderer ${message.type()}] ${message.text()}`);
+        }
+      }
+      for (const failure of await page.pageErrors()) {
+        diagnostics.add(`[renderer exception] ${failure.message}`);
+      }
+    }
+    for (const message of diagnostics) console.error(message);
+    throw error;
   } finally {
     if (!closed) await app.close();
   }
