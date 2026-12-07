@@ -63,9 +63,11 @@ async function main() {
     await fs.mkdir(path.join(projectDirectory, "dist"), { recursive: true });
     await page.screenshot({ path: path.join(projectDirectory, "dist/ui-preview.png") });
 
-    await setInput("你好", "嫅挦");
-    await setInput("嫅挦", "你好");
-    await setInput("你好\n\n梁嘉豪 14:31:00\nA🙂", "嫅挦\n\n梁嘉豪 14:31:00\n□□");
+    await setInput("我这里搞定了", "鎴戣繖閲屾悶瀹氫簡");
+    await setInput("鎴戣繖閲屾悶瀹氫簡", "我这里搞定了");
+    await setInput("你好", "浣犲ソ");
+    await setInput("浣犲ソ", "你好");
+    await setInput("你好\n\n梁嘉豪 14:31:00\nABC", "浣犲ソ\n\n梁嘉豪 14:31:00\nABC");
     await setInput("", "");
 
     // Read an actual GBK file and a UTF-8 BOM file through the import controls.

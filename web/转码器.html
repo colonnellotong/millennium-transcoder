@@ -244,14 +244,15 @@
       <textarea id="source" rows="9" spellcheck="false" autofocus></textarea>
       <label for="result">结果:</label>
       <textarea id="result" rows="9" readonly></textarea>
-      <button id="open-tables" type="button" title="演示码表，点击导入码表" aria-label="导入码表，当前为 3755 字演示码表" aria-haspopup="dialog">码表: 3755 字</button>
+      <button id="open-tables" type="button" title="当前按视频样例使用 UTF-8 / GBK 转换；3755 为原图显示文字。点击可导入码表。" aria-label="导入码表，当前使用 UTF-8 与 GBK 转换" aria-haspopup="dialog">码表: 3755 字</button>
     </div>
   </main>
   <button id="reopen" type="button" hidden>打开转码器</button>
   <dialog id="tables" aria-labelledby="dialog-title">
     <form id="table-form">
       <h2 id="dialog-title">导入码表</h2>
-      <p>两个文件的字数须相同，每字用空格或换行分隔。支持 GBK 和 UTF-8。</p>
+      <p>当前默认按视频样例进行 UTF-8 / GBK 转换。出现 � 表示字节信息已丢失，无法完整还原。</p>
+      <p>也可导入两张等长的逐字码表，每字用空格或换行分隔。支持 GBK 和 UTF-8 文件。</p>
       <label for="plain-file">常用字.txt</label>
       <input id="plain-file" type="file" accept=".txt,text/plain" required>
       <label for="coded-file">a.txt</label>
@@ -326,31 +327,56 @@ terms specified in this license.
       };
     }
 
-    function demoTables() {
-      const gbk = new TextDecoder("gbk", { fatal: true });
-      const plain = [];
-      // GB2312 一级汉字，区位码对应的字节从 B0A1 到 D7F9。
-      for (let lead = 0xb0; lead <= 0xd7; lead++) {
-        for (let trail = 0xa1; trail <= (lead === 0xd7 ? 0xf9 : 0xfe); trail++) {
-          plain.push(gbk.decode(Uint8Array.of(lead, trail)));
+    const utf8Encoder = new TextEncoder();
+    const gbkDecoder = new TextDecoder("gbk");
+    const utf8Decoder = new TextDecoder("utf-8", { fatal: true });
+    let gbkBytes;
+
+    function encodeGbk(text) {
+      if (!gbkBytes) {
+        gbkBytes = new Map();
+        for (let byte = 0; byte <= 0x80; byte++) {
+          gbkBytes.set(gbkDecoder.decode(Uint8Array.of(byte)), [byte]);
+        }
+        for (let lead = 0x81; lead <= 0xfe; lead++) {
+          for (let trail = 0x40; trail <= 0xfe; trail++) {
+            if (trail === 0x7f) continue;
+            const bytes = [lead, trail];
+            const character = gbkDecoder.decode(Uint8Array.from(bytes));
+            if (!character.includes("�") && !gbkBytes.has(character)) {
+              gbkBytes.set(character, bytes);
+            }
+          }
         }
       }
-      // 取 GBK 扩展区的字，按固定排列生成可重复使用的演示码表。
-      const extensions = [];
-      for (let lead = 0x81; extensions.length < plain.length; lead++) {
-        for (let trail = 0x40; trail <= 0xfe && extensions.length < plain.length; trail++) {
-          if (trail !== 0x7f) extensions.push(gbk.decode(Uint8Array.of(lead, trail)));
-        }
+      const bytes = [];
+      for (const character of text) {
+        const encoded = gbkBytes.get(character);
+        if (!encoded) return null;
+        bytes.push(...encoded);
       }
-      const coded = plain.map((_, index) => extensions[(157 * index + 613) % plain.length]);
-      return pairTables(plain, coded);
+      return Uint8Array.from(bytes);
     }
 
-    function convert(text, { forward, reverse }) {
+    function convertEncoding(line) {
+      const bytes = encodeGbk(line);
+      if (bytes) {
+        try {
+          const decoded = utf8Decoder.decode(bytes);
+          if (gbkDecoder.decode(utf8Encoder.encode(decoded)) === line) return decoded;
+        } catch {
+          // 正文通常不能按反向编码还原，继续生成视频样例中的乱码。
+        }
+      }
+      return gbkDecoder.decode(utf8Encoder.encode(line));
+    }
+
+    function convert(text, tables) {
       return text.trim().split("\n").map(line => {
         if (/\p{Nd}+:\p{Nd}{2}:\p{Nd}{2}$/u.test(line)) return line;
+        if (!tables) return convertEncoding(line);
         const characters = [...line];
-        const table = reverse.has(characters[0]) ? reverse : forward;
+        const table = tables.reverse.has(characters[0]) ? tables.reverse : tables.forward;
         return characters.map(character => table.get(character) ?? "□").join("");
       }).join("\n");
     }
@@ -381,7 +407,7 @@ terms specified in this license.
     const cancelButton = document.querySelector("#cancel");
     const desktop = window.desktop;
     if (desktop) document.documentElement.classList.add("desktop");
-    let activeTables = demoTables();
+    let activeTables = null;
     let updateTimer;
 
     function updateResult() {
