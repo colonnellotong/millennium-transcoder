@@ -31,7 +31,7 @@
       border: 4px solid #0755e9;
       border-radius: 9px 9px 1px 1px;
       overflow: hidden;
-      background: #ece9d8;
+      background: #ebe7d5;
       box-shadow: 0 0 1px 1px #0036ac, inset 0 0 0 1px #f4f9ff;
     }
 
@@ -41,7 +41,7 @@
       gap: 5px;
       padding: 0 4px 1px 6px;
       border-bottom: 1px solid #e8f0fa;
-      background: linear-gradient(#3288ff 0%, #0965fa 10%, #0054e3 48%, #0058f0 85%, #0764ff);
+      background: linear-gradient(#3288ff 0%, #0c65ff 8%, #0051f4 20%, #0051f4 70%, #0061ff);
       color: #fff;
     }
 
@@ -55,7 +55,8 @@
     h1 {
       flex: 1;
       margin: 0;
-      font: bold 18px/1.2 "Microsoft YaHei", "PingFang SC", sans-serif;
+      font: bold 17px/1.2 "SimSun", "Songti SC", serif;
+      transform: translateY(1px);
       text-shadow: 1px 1px #173a73;
     }
 
@@ -135,7 +136,11 @@
       align-self: end;
       padding: 0 0 4px 2px;
       font: 16px/1.2 "SimSun", "Songti SC", serif;
+      letter-spacing: 0.5px;
+      text-shadow: 0.3px 0 currentColor;
     }
+
+    .fields label[for="result"] { transform: translateY(-2px); }
 
     textarea {
       display: block;
@@ -149,7 +154,7 @@
       border-color: #42423e #f5f2e7 #f5f2e7 #42423e;
       border-radius: 0;
       box-shadow: inset 1px 1px #c5c4ba;
-      background: #fefefe;
+      background: #fff;
       color: #181817;
       font: 18px/1.5 "Courier New", "Songti SC", monospace;
     }
@@ -161,9 +166,9 @@
       border: 2px solid;
       border-color: #b7b3a5 #f8f6ec #f8f6ec #b7b3a5;
       border-radius: 0;
-      background: #ece9d8;
+      background: #ebe7d5;
       text-align: left;
-      font: 16px/1.2 "Courier New", "Songti SC", monospace;
+      font: 16px/1.2 Tahoma, Arial, "SimSun", "Songti SC", sans-serif;
     }
 
     #open-tables:hover { background: #f1eddf; }
@@ -209,7 +214,7 @@
       min-height: 0;
       padding: 0;
       overflow: hidden;
-      background: #ece9d8;
+      background: #ebe7d5;
     }
 
     html.desktop main {
