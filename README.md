@@ -6,18 +6,13 @@
 
 ## 下载与运行
 
-在 [v1.1.0 Release](https://github.com/colonnellotong/millennium-transcoder/releases/tag/v1.1.0) 下载 Windows、Mac 安装包及离线网页版，或查看 [1.1.0 更新日志](RELEASE_NOTES.md)。本地桌面产物位于 dist/rust，构建命令不会自动上传。
+| 平台 | 下载 | 运行方式 |
+| --- | --- | --- |
+| Windows 10 / 11（64 位） | [安装版 EXE（3.0 MB）](https://github.com/colonnellotong/millennium-transcoder/releases/download/v1.1.0/MillenniumTranscoder-1.1.0-x64-setup.exe) · [便携版 EXE（11.1 MB）](https://github.com/colonnellotong/millennium-transcoder/releases/download/v1.1.0/MillenniumTranscoder-1.1.0-x64-portable.exe) | 安装版可创建快捷方式，便携版双击即用 |
+| macOS 13+（Apple Silicon 与 Intel 通用） | [安装镜像 DMG（9.3 MB）](https://github.com/colonnellotong/millennium-transcoder/releases/download/v1.1.0/MillenniumTranscoder-1.1.0-mac-universal.dmg) · [应用 ZIP（8.0 MB）](https://github.com/colonnellotong/millennium-transcoder/releases/download/v1.1.0/MillenniumTranscoder-1.1.0-mac-universal.zip) | 打开 DMG 后将应用拖入「应用程序」，或解压 ZIP 后打开应用 |
+| 离线网页版 | [单文件 HTML（102 KB）](https://github.com/colonnellotong/millennium-transcoder/releases/download/v1.1.0/transcoder.html) | 下载后用浏览器打开，无需安装，可离线使用 |
 
-| 文件 | 用途 |
-| --- | --- |
-| MillenniumTranscoder-1.1.0-x64-portable.exe | 双击运行的 Windows 便携版 |
-| MillenniumTranscoder-1.1.0-x64-setup.exe | Windows 安装版，可创建桌面快捷方式 |
-| MillenniumTranscoder-1.1.0-windows-x64.zip | Windows 安装版、便携版、网页版和许可文件合集 |
-| MillenniumTranscoder-1.1.0-mac-universal.dmg | Mac 安装镜像，打开后将应用拖入 Applications |
-| MillenniumTranscoder-1.1.0-mac-universal.zip | Mac 应用压缩包，解压后可将 .app 放入 Applications |
-| transcoder.html | 浏览器离线版 |
-
-Windows 安装包约 3.0 MB，便携程序约 11.1 MB。Mac 通用 DMG 约 9.3 MB，安装后的通用应用约 21.6 MB，相比上一版本约 505 MB 的 Electron 应用大幅缩小。这里使用十进制 MB；发布页附 SHA-256 校验文件。
+安装后的 Mac 通用应用约 21.6 MB。源码压缩包和 SHA-256 校验文件见 [v1.1.0 发布页](https://github.com/colonnellotong/millennium-transcoder/releases/tag/v1.1.0)。[查看 1.1.0 更新日志](RELEASE_NOTES.md)
 
 Windows 版支持 Windows 10 / 11 x64，使用 OpenGL 绘制，需要可用的显卡驱动。外观采用 XP 风格，运行环境要求为现代 Windows。发行程序尚未签名，Windows 可能提示未知发布者。
 
@@ -79,7 +74,7 @@ rustup target add aarch64-apple-darwin x86_64-apple-darwin
 npm run build:mac
 ```
 
-打包脚本在 desktop/build-rust.cjs。Mac 构建将两个架构合并为通用应用，进行本地 ad-hoc 签名，再生成 DMG 和 ZIP。Windows 跨平台构建使用 cargo-xwin，还需要 LLVM 和 NSIS；在 Mac 上运行 Windows 构建不代表已在 Windows 实测。
+打包脚本在 desktop/build-rust.cjs，本地桌面产物位于 dist/rust。Mac 构建将两个架构合并为通用应用，进行本地 ad-hoc 签名，再生成 DMG 和 ZIP。Windows 跨平台构建使用 cargo-xwin，还需要 LLVM 和 NSIS；在 Mac 上运行 Windows 构建不代表已在 Windows 实测。
 
 GitHub Actions 在 main 更新或手动运行时执行转换测试并构建 Windows 版，产物名为 millennium-transcoder-windows-x64；推送 v 开头的标签会发布 Release。CI 不进行桌面 GUI 测试。本地构建不触发这些上传流程。
 
