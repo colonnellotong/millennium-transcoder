@@ -1,0 +1,29 @@
+Font: GNU Unifont
+Version: 18.0.02
+Local file: unifont.otf
+Format: OpenType / CFF vector outlines (16px pixel design)
+Bytes: 5320384
+SHA-256: 0ff8da810d395c4211187c4a2dcb5e0daf93a97e175ffc68f1a96d99d622a8e7
+Official download: https://unifoundry.com/pub/unifont/unifont-18.0.02/font-builds/unifont-18.0.02.otf
+Official project and licensing: https://unifoundry.com/unifont/index.html
+Upstream OFL text: https://unifoundry.com/OFL-1.1.txt
+Upstream dual-license text: https://unifoundry.com/LICENSE.txt
+
+Validation:
+- SFNT cmap format 4/12 parsed and compared with all valid Python GBK
+  two-byte decodings: all 21,791 character mappings present; zero missing.
+- CoreText parsed the font and found outlines for 21,790 of these mappings.
+  The sole empty outline is U+3000 IDEOGRAPHIC SPACE, as expected.
+- This is a visually similar open-source 16px pixel font; it has not been
+  identified as the actual typeface used in the reference video.
+- No font conversion, subsetting, glyph editing, or internal renaming was done.
+
+Redistribution:
+- Select the upstream OFL-1.1 option.
+- Include UNIFONT-LICENSE.txt with the font/application distribution; it
+  contains the font's original copyright notice and the complete OFL text.
+- No source-code offer is required by the OFL-1.1 conditions for this
+  unmodified compiled font. Keep the font under OFL-1.1.
+- Do not sell the font by itself. Bundling/embedding with the application
+  is permitted by OFL-1.1.
+Official OFL FAQ: https://openfontlicense.org/ofl-faq/

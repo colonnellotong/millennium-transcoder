@@ -20,35 +20,45 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "${env:ProgramFiles(x86)}\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - run: npm ci
-      - name: Test desktop
+      - name: Test offline and Rust conversion
         run: npm test
       - name: Build installer and portable app
         run: npm run build:win
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      - name: Test packaged application
-        run: npm test
-        env:
-          APP_EXECUTABLE: dist/win-unpacked/MillenniumTranscoder.exe
       - name: Stage release files
         shell: pwsh
         run: |
-          Copy-Item web/转码器.html dist/transcoder.html
-          Get-ChildItem dist -File | Where-Object { $_.Extension -in '.exe', '.html' } |
+          Copy-Item web/转码器.html dist/rust/transcoder.html
+          Copy-Item assets/TK-LICENSE.txt dist/rust/TK-LICENSE.txt
+          Copy-Item assets/fonts/UNIFONT-LICENSE.txt dist/rust/UNIFONT-LICENSE.txt
+          Get-ChildItem dist/rust -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' -and $_.Extension -in '.exe', '.html', '.txt' } |
             ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } |
-            Set-Content dist/SHA256SUMS.txt -Encoding utf8
+            Set-Content dist/rust/SHA256SUMS.txt -Encoding utf8
       - uses: actions/upload-artifact@v4
         with:
           name: millennium-transcoder-windows-x64
           path: |
-            dist/*.exe
-            dist/*.html
-            dist/SHA256SUMS.txt
+            dist/rust/*.exe
+            dist/rust/*.html
+            dist/rust/*.txt
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" dist/*.exe dist/*.html dist/SHA256SUMS.txt --title "千禧转码器 ${{ github.ref_name }}" --notes-file RELEASE_NOTES.md --verify-tag
+          gh release view "${{ github.ref_name }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release already exists; keeping its cross-platform assets."
+            exit 0
+          }
+          gh release create "${{ github.ref_name }}" dist/rust/*.exe dist/rust/*.html dist/rust/*.txt --title "千禧转码器 ${{ github.ref_name }}" --notes-file RELEASE_NOTES.md --verify-tag

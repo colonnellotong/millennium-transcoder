@@ -1,46 +1,13 @@
 {
   "name": "millennium-transcoder",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "《千禧网络怪谈》转码器，XP 风格桌面版与离线网页版",
   "author": "colonnellotong",
   "private": true,
-  "main": "desktop/main.cjs",
   "scripts": {
-    "start": "electron .",
-    "test": "node desktop/smoke-test.cjs",
-    "build:win": "electron-builder --win --x64 --publish never"
-  },
-  "devDependencies": {
-    "electron": "45.6.1",
-    "electron-builder": "26.18.0",
-    "playwright": "1.65.2"
-  },
-  "build": {
-    "appId": "io.github.colonnellotong.millennium-transcoder",
-    "productName": "千禧转码器",
-    "asar": true,
-    "files": [
-      "desktop/main.cjs",
-      "desktop/preload.cjs",
-      "web/转码器.html",
-      "assets/app.ico",
-      "assets/TK-LICENSE.txt"
-    ],
-    "win": {
-      "icon": "assets/app.ico",
-      "executableName": "MillenniumTranscoder",
-      "target": ["nsis", "portable"]
-    },
-    "nsis": {
-      "artifactName": "MillenniumTranscoder-${version}-${arch}-nsis.${ext}",
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "shortcutName": "千禧转码器",
-      "installerLanguages": ["zh_CN", "en_US"]
-    },
-    "portable": {
-      "artifactName": "MillenniumTranscoder-${version}-${arch}-portable.${ext}"
-    }
+    "start": "cargo run --manifest-path native/Cargo.toml",
+    "test": "node desktop/encoding-test.cjs && cargo test --manifest-path native/Cargo.toml --lib",
+    "build:win": "node desktop/build-rust.cjs win",
+    "build:mac": "node desktop/build-rust.cjs mac"
   }
 }

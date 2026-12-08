@@ -1,0 +1,32 @@
+[package]
+name = "millennium-transcoder"
+version = "1.1.0"
+edition = "2021"
+description = "XP 风格千禧转码器，纯 Rust 原生桌面版"
+
+[lib]
+name = "millennium_transcoder"
+path = "src/lib.rs"
+
+[[bin]]
+name = "MillenniumTranscoder"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "=0.38.0", default-features = false, features = ["glow", "default_fonts", "system_fonts", "clipboard", "accesskit"] }
+rfd = { version = "0.18", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png"] }
+regex = "1"
+
+[build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
