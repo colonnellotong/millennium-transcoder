@@ -5,7 +5,9 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const version = require('../package.json').version;
 const environment = { ...process.env };
-environment.PATH = path.join(os.homedir(), '.cargo/bin') + path.delimiter + environment.PATH;
+// Windows commonly exposes "Path"; a spread env object is case-sensitive.
+const pathKey = Object.keys(environment).find(key => key.toLowerCase() === 'path') || 'PATH';
+environment[pathKey] = path.join(os.homedir(), '.cargo', 'bin') + path.delimiter + (environment[pathKey] || '');
 const output = path.join(root, 'dist/rust');
 const target = path.join(root, 'native/target');
 fs.mkdirSync(output, { recursive: true });
