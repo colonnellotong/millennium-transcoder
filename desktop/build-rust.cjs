@@ -62,6 +62,14 @@ if (process.argv[2] === 'mac') {
   const exe = path.join(target, 'x86_64-pc-windows-msvc/release/MillenniumTranscoder.exe');
   fs.copyFileSync(exe, path.join(output, `MillenniumTranscoder-${version}-x64-portable.exe`));
   const flag = process.platform === 'win32' ? '/' : '-';
-  run('makensis', [`${flag}DVERSION=${version}`, `${flag}DAPP_EXE=${exe}`, `${flag}DOUTPUT_FILE=${path.join(output, `MillenniumTranscoder-${version}-x64-setup.exe`)}`, path.join(root, 'native/resources/installer.nsi')]);
+  run('makensis', [
+    `${flag}DVERSION=${version}`,
+    `${flag}DAPP_EXE=${exe}`,
+    `${flag}DAPP_ICON=${path.join(root, 'assets/app.ico')}`,
+    `${flag}DTK_LICENSE=${path.join(root, 'assets/TK-LICENSE.txt')}`,
+    `${flag}DUNIFONT_LICENSE=${path.join(root, 'assets/fonts/UNIFONT-LICENSE.txt')}`,
+    `${flag}DOUTPUT_FILE=${path.join(output, `MillenniumTranscoder-${version}-x64-setup.exe`)}`,
+    path.join(root, 'native/resources/installer.nsi'),
+  ]);
 } else throw new Error('用法：node desktop/build-rust.cjs mac|win');
 console.log(`本地产物：${output}`);

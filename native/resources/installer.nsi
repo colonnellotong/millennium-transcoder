@@ -7,8 +7,8 @@ OutFile "${OUTPUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\MillenniumTranscoder"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-!define MUI_ICON "../../assets/app.ico"
-!define MUI_UNICON "../../assets/app.ico"
+!define MUI_ICON "${APP_ICON}"
+!define MUI_UNICON "${APP_ICON}"
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -31,8 +31,8 @@ FunctionEnd
 Section "千禧转码器"
   SetOutPath "$INSTDIR"
   File /oname=MillenniumTranscoder.exe "${APP_EXE}"
-  File "../../assets/TK-LICENSE.txt"
-  File "../../assets/fonts/UNIFONT-LICENSE.txt"
+  File "${TK_LICENSE}"
+  File "${UNIFONT_LICENSE}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$DESKTOP\千禧转码器.lnk" "$INSTDIR\MillenniumTranscoder.exe"
   CreateShortcut "$SMPROGRAMS\千禧转码器.lnk" "$INSTDIR\MillenniumTranscoder.exe"
